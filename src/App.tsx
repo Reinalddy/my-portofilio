@@ -21,7 +21,7 @@ export function App() {
   }, [cameraMode, setCameraMode]);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#181614]">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#181614]">
       {/* 3D Interactive Tokyo Chill Room */}
       <div
         className={`h-full w-full ${
@@ -31,9 +31,9 @@ export function App() {
         <TokyoRoomScene />
       </div>
 
-      {/* Mobile Fullscreen ReinOS Mode (for small touch screens) */}
+      {/* Mobile Fullscreen ReinOS Mode (occupies full 100dvh cleanly with no HUD overlap) */}
       {mobileView === 'os' && (
-        <div className="fixed inset-0 z-10 pt-16 md:hidden">
+        <div className="fixed inset-0 z-40 md:hidden">
           <ReinOS interactive isMobileFull />
         </div>
       )}

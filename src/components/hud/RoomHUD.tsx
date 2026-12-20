@@ -5,11 +5,11 @@ import {
 } from '../../store/usePortfolioStore';
 import { lofiEngine } from '../../audio/lofiEngine';
 
-const CAMERA_BUTTONS: Array<{ id: CameraMode; label: string }> = [
-  { id: 'room', label: 'Room' },
-  { id: 'monitor', label: 'Monitor' },
-  { id: 'shelf', label: 'Anime Shelf' },
-  { id: 'bookshelf', label: 'Manga Corner' },
+const CAMERA_BUTTONS: Array<{ id: CameraMode; label: string; mobileLabel: string }> = [
+  { id: 'room', label: 'Room', mobileLabel: 'Room' },
+  { id: 'monitor', label: 'Monitor', mobileLabel: 'ReinOS' },
+  { id: 'shelf', label: 'Anime Shelf', mobileLabel: 'Shelf' },
+  { id: 'bookshelf', label: 'Manga Corner', mobileLabel: 'Manga' },
 ];
 
 const LIGHTING_LABEL: Record<LightingMode, string> = {
@@ -34,6 +34,13 @@ export function RoomHUD() {
   const handleCameraSwitch = (mode: CameraMode) => {
     if (soundEnabled) lofiEngine.playClick();
     setCameraMode(mode);
+    if (mode === 'monitor' && window.innerWidth < 768) {
+      window.setTimeout(() => {
+        if (usePortfolioStore.getState().cameraMode === 'monitor') {
+          setMobileView('os');
+        }
+      }, 650);
+    }
   };
 
   const handleToggleLofi = () => {
@@ -47,19 +54,15 @@ export function RoomHUD() {
     }
   };
 
-  const isLightBackdrop = lightingMode === 'daylight' && cameraMode === 'room';
-
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6">
+    <div
+      className={`pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 ${
+        mobileView === 'os' ? 'hidden md:flex' : 'flex'
+      }`}
+    >
       {/* Top Bar */}
-      <div className="flex items-start justify-between gap-3">
-        <div
-          className={`pointer-events-auto rounded-lg px-3.5 py-2 transition-colors ${
-            isLightBackdrop
-              ? 'bg-[#181614]/82 text-[#f4efe6]'
-              : 'bg-[#181614]/86 text-[#f4efe6]'
-          } border border-[#f4efe6]/12 backdrop-blur-md`}
-        >
+      <div className="flex items-start justify-between gap-2">
+        <div className="pointer-events-auto rounded-lg border border-[#f4efe6]/12 bg-[#181614]/84 px-3 py-2 text-[#f4efe6] backdrop-blur-md">
           <p className="text-sm font-semibold tracking-tight text-[#f4efe6]">
             Reinalddy
           </p>
@@ -68,14 +71,13 @@ export function RoomHUD() {
           </p>
         </div>
 
-        {/* Mobile Quick Switch between 3D Room & Fullscreen ReinOS */}
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setMobileView(mobileView === '3d' ? 'os' : '3d')}
-            className="min-h-[44px] rounded-lg border border-[#f4efe6]/16 bg-[#181614]/86 px-3.5 py-2 text-xs font-semibold text-[#f4efe6] backdrop-blur-md transition-colors hover:border-[#d97742] md:hidden"
+            onClick={() => handleCameraSwitch('monitor')}
+            className="min-h-[44px] rounded-lg bg-[#d97742] px-3.5 py-2 text-xs font-semibold text-[#181614] shadow-md transition-colors hover:bg-[#eb8b56] md:hidden"
           >
-            {mobileView === '3d' ? 'Open ReinOS' : 'View 3D Room'}
+            Open ReinOS
           </button>
 
           {cameraMode === 'monitor' && (
@@ -90,62 +92,61 @@ export function RoomHUD() {
         </div>
       </div>
 
-      {/* Bottom Controls (visible in 3D view) */}
-      {mobileView === '3d' && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {/* Camera Presets */}
-          <div
-            role="group"
-            aria-label="Camera views"
-            className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-xl border border-[#f4efe6]/14 bg-[#181614]/86 p-1.5 backdrop-blur-md"
-          >
-            {CAMERA_BUTTONS.map((btn) => {
-              const active = cameraMode === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => handleCameraSwitch(btn.id)}
-                  className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-[#d97742] text-[#181614]'
-                      : 'text-[#e5dfd5] hover:bg-[#2a2622]'
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Lighting & Lo-Fi Controls */}
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-[#f4efe6]/14 bg-[#181614]/86 p-1.5 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) lofiEngine.playClick();
-                cycleLightingMode();
-              }}
-              className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium text-[#e5dfd5] transition-colors hover:bg-[#2a2622]"
-              title="Switch room lighting"
-            >
-              Light: {LIGHTING_LABEL[lightingMode]}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleLofi}
-              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                lofiPlaying
-                  ? 'bg-[#2e241d] text-[#f0a573]'
-                  : 'text-[#e5dfd5] hover:bg-[#2a2622]'
-              }`}
-            >
-              {lofiPlaying ? 'Lo-Fi: On' : 'Lo-Fi: Off'}
-            </button>
-          </div>
+      {/* Bottom Controls */}
+      <div className="flex flex-col items-center gap-2 pb-1 sm:flex-row sm:flex-wrap sm:justify-center">
+        {/* Camera Presets */}
+        <div
+          role="group"
+          aria-label="Camera views"
+          className="pointer-events-auto flex max-w-full items-center gap-1 rounded-xl border border-[#f4efe6]/14 bg-[#181614]/86 p-1 backdrop-blur-md"
+        >
+          {CAMERA_BUTTONS.map((btn) => {
+            const active = cameraMode === btn.id;
+            return (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() => handleCameraSwitch(btn.id)}
+                className={`min-h-[40px] rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:px-3 sm:text-xs ${
+                  active
+                    ? 'bg-[#d97742] text-[#181614]'
+                    : 'text-[#e5dfd5] hover:bg-[#2a2622]'
+                }`}
+              >
+                <span className="sm:hidden">{btn.mobileLabel}</span>
+                <span className="hidden sm:inline">{btn.label}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+
+        {/* Lighting & Lo-Fi Controls */}
+        <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-[#f4efe6]/14 bg-[#181614]/86 p-1 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) lofiEngine.playClick();
+              cycleLightingMode();
+            }}
+            className="min-h-[40px] rounded-lg px-3 py-1.5 text-[11px] font-medium text-[#e5dfd5] transition-colors hover:bg-[#2a2622] sm:text-xs"
+            title="Switch room lighting"
+          >
+            Light: {LIGHTING_LABEL[lightingMode]}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleLofi}
+            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors sm:text-xs ${
+              lofiPlaying
+                ? 'bg-[#2e241d] text-[#f0a573]'
+                : 'text-[#e5dfd5] hover:bg-[#2a2622]'
+            }`}
+          >
+            {lofiPlaying ? 'Lo-Fi: On' : 'Lo-Fi: Off'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

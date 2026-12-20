@@ -299,6 +299,7 @@ export function ReinOS({ interactive = true, isMobileFull = false }: ReinOSProps
   const closeWindow = usePortfolioStore((s) => s.closeWindow);
   const setLofiPlaying = usePortfolioStore((s) => s.setLofiPlaying);
   const setCameraMode = usePortfolioStore((s) => s.setCameraMode);
+  const setMobileView = usePortfolioStore((s) => s.setMobileView);
 
   const [clock, setClock] = useState('');
   const [dateLabel, setDateLabel] = useState('');
@@ -406,20 +407,40 @@ export function ReinOS({ interactive = true, isMobileFull = false }: ReinOSProps
           <span className="font-mono-tech text-[11px] text-[#e3dfe9]">
             {dateLabel} · {clock}
           </span>
-          {!isMobileFull && interactive && (
+          {isMobileFull ? (
             <button
               type="button"
-              onClick={() => setCameraMode('room')}
-              className="rounded border border-white/20 bg-[#1e202c] px-2 py-0.5 text-[11px] font-medium text-[#f4efe6] transition-colors hover:border-[#d97742]"
+              onClick={() => {
+                setMobileView('3d');
+                // Smoothly zoom out from monitor back to full room view
+                window.setTimeout(() => {
+                  setCameraMode('room');
+                }, 40);
+              }}
+              className="rounded border border-[#d97742]/60 bg-[#2a211b] px-2.5 py-1 text-[11px] font-medium text-[#f4efe6] transition-colors hover:bg-[#d97742] hover:text-[#181614]"
             >
-              Exit View
+              3D Room
             </button>
+          ) : (
+            interactive && (
+              <button
+                type="button"
+                onClick={() => setCameraMode('room')}
+                className="rounded border border-white/20 bg-[#1e202c] px-2 py-0.5 text-[11px] font-medium text-[#f4efe6] transition-colors hover:border-[#d97742]"
+              >
+                Exit View
+              </button>
+            )
           )}
         </div>
       </header>
 
       {/* ================= WORKSPACE STAGE ================= */}
-      <main className="relative z-10 flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-5">
+      <main
+        className={`relative z-10 flex flex-1 items-center justify-center overflow-hidden ${
+          isMobileFull ? 'p-2.5' : 'p-4 sm:p-5'
+        }`}
+      >
         <AnimatePresence mode="wait">
           {currentApp ? (
             <motion.section
@@ -429,7 +450,9 @@ export function ReinOS({ interactive = true, isMobileFull = false }: ReinOSProps
               exit={{ opacity: 0, y: 8, scale: 0.985 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               aria-label={currentApp.windowTitle}
-              className="flex h-full max-h-[505px] w-full max-w-[980px] flex-col overflow-hidden rounded-lg border border-[#38332e] bg-[#1c1a18] shadow-2xl"
+              className={`flex h-full w-full flex-col overflow-hidden rounded-lg border border-[#38332e] bg-[#1c1a18] shadow-2xl ${
+                isMobileFull ? 'max-h-full max-w-full' : 'max-h-[505px] max-w-[980px]'
+              }`}
             >
               {/* Window Title Bar */}
               <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#2e2a26] bg-[#171513] px-4">
@@ -467,11 +490,31 @@ export function ReinOS({ interactive = true, isMobileFull = false }: ReinOSProps
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="flex h-full w-full items-start justify-between gap-6 p-2 sm:p-4"
+              className={`flex h-full w-full flex-col items-center justify-start gap-5 overflow-y-auto p-3 sm:flex-row sm:items-start sm:justify-between sm:p-4`}
             >
-              {/* Left: Crafted 3D Squircle Desktop App Icons */}
+              {/* Mobile Clock & Quick CTA Header (visible on small screens) */}
+              <div className="w-full max-w-[340px] rounded-xl border border-white/16 bg-[#13141f]/78 p-4 text-center shadow-xl backdrop-blur-md sm:hidden">
+                <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#f0955b]">
+                  Jakarta · {dateLabel}
+                </p>
+                <p className="mt-0.5 text-3xl font-semibold tracking-tight text-[#faf6ef]">
+                  {clock || '14:30'}
+                </p>
+                <p className="mt-1 text-xs text-[#d3cfdb]">
+                  {PROFILE.name} · {PROFILE.title}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleOpenApp('about')}
+                  className="mt-3 min-h-[42px] w-full rounded-lg bg-[#d97742] px-3 py-2 text-xs font-semibold text-[#181614] shadow-md"
+                >
+                  Open Curriculum Vitae
+                </button>
+              </div>
+
+              {/* Left / Center: Crafted 3D Squircle Desktop App Icons */}
               <div
-                className="grid grid-cols-2 gap-x-3 gap-y-4"
+                className="grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-2 sm:gap-x-3"
                 role="navigation"
                 aria-label="Desktop shortcuts"
               >

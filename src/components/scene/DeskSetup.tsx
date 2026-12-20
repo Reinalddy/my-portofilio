@@ -83,6 +83,7 @@ export function DeskSetup() {
   const lightingMode = usePortfolioStore((s) => s.lightingMode);
   const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
   const setCameraMode = usePortfolioStore((s) => s.setCameraMode);
+  const setMobileView = usePortfolioStore((s) => s.setMobileView);
 
   const [monitorHovered, setMonitorHovered] = useState(false);
 
@@ -95,9 +96,17 @@ export function DeskSetup() {
     lightingMode === 'night' ? 2.4 : lightingMode === 'sunset' ? 1.2 : 0.35;
 
   const handleFocusMonitor = () => {
+    if (soundEnabled) lofiEngine.playClick();
     if (cameraMode !== 'monitor') {
-      if (soundEnabled) lofiEngine.playClick();
       setCameraMode('monitor');
+    }
+    if (window.innerWidth < 768) {
+      // Let the 3D zoom-in animation play smoothly into the LED screen before opening fullscreen ReinOS
+      window.setTimeout(() => {
+        if (usePortfolioStore.getState().cameraMode === 'monitor') {
+          setMobileView('os');
+        }
+      }, 650);
     }
   };
 
