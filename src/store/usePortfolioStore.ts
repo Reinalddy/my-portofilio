@@ -34,8 +34,8 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   soundEnabled: true,
   lofiPlaying: false,
   lofiVolume: 0.35,
-  openWindows: ['about'],
-  activeWindow: 'about',
+  openWindows: [],
+  activeWindow: null,
   mobileView: '3d',
 
   setCameraMode: (cameraMode) => set({ cameraMode }),

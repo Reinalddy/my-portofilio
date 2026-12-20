@@ -29,7 +29,6 @@ export const PROFILE = {
   title: 'Software Engineer',
   location: 'Jakarta, Indonesia (GMT+7)',
   email: 'reinalddyaldy183@gmail.com',
-  phone: '+62 812-9645-1496',
   website: 'https://reinalddy.vercel.app/',
   linkedin: 'https://www.linkedin.com/in/reinalddy/',
   github: 'https://github.com/Reinalddy',
