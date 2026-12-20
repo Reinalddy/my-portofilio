@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'DM Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --bg-canvas: #181614;
+    --surface-warm: #f4efe6;
+    --surface-ink: #1e1d1b;
+    --accent-amber: #d97742;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--surface-warm);
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d97742;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom slim scrollbar for ReinOS windows */
+.reinos-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.reinos-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.reinos-scroll::-webkit-scrollbar-thumb {
+  background: rgba(244, 239, 230, 0.22);
+  border-radius: 3px;
+}
+.reinos-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 239, 230, 0.38);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
