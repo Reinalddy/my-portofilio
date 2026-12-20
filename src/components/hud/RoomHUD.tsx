@@ -64,7 +64,7 @@ export function RoomHUD() {
             Reinalddy
           </p>
           <p className="font-mono-tech text-[11px] text-[#c7bfb4]">
-            Software Engineer · Tokyo Desk
+            Software Engineer
           </p>
         </div>
 

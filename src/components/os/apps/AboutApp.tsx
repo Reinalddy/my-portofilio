@@ -40,10 +40,22 @@ export function AboutApp() {
   };
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const target = document.getElementById(id);
+    if (!target) return;
+    const container = target.closest('.reinos-scroll') as HTMLElement | null;
+    if (!container) return;
+
+    let top = 0;
+    let node: HTMLElement | null = target;
+    while (node && node !== container) {
+      top += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
     }
+
+    container.scrollTo({
+      top: Math.max(0, top - 16),
+      behavior: 'smooth',
+    });
   };
 
   return (
@@ -104,8 +116,6 @@ export function AboutApp() {
         {/* Contact & Links Row */}
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#282420] pt-3.5 text-xs text-[#c7bfb4]">
           <span className="font-mono-tech">{PROFILE.email}</span>
-          <span className="text-[#4a433c]">·</span>
-          <span className="font-mono-tech">{PROFILE.phone}</span>
           <span className="text-[#4a433c]">·</span>
           <a
             href={PROFILE.github}
